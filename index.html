@@ -1,116 +1,268 @@
-window.addEventListener('error', e => { document.body.insertAdjacentHTML('beforeend', `<pre style="color:red;background:#fff;padding:12px;">ERR: ${e.message}</pre>`); });
-window.addEventListener('unhandledrejection', e => { document.body.insertAdjacentHTML('beforeend', `<pre style="color:red;background:#fff;padding:12px;">REJ: ${e.reason?.message || e.reason}</pre>`); });
-
 <!doctype html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#18181b" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#e11d48" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f43f5e'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath d='M30 38h28c4 0 6 2 6 6v48c-5-4-12-6-20-6H30V38zm68 0H70c-4 0-6 2-6 6v48c5-4 12-6 20-6h14V38z' fill='%23fff8f6' opacity='.95'/%3E%3Cpath d='M64 81c-9-7-17-13-17-20a7 7 0 0 1 13-4l4 5 4-5a7 7 0 0 1 13 4c0 7-8 13-17 20z' fill='%23e11d48'/%3E%3C/svg%3E" />
   <title>Date & Study Studio</title>
   <style>
     :root {
-      --bg:#f6f4fa; --card:#fff; --line:#e5e7eb; --text:#18181b; --mut:#6b7280;
-      --rose:#e11d48; --rose-s:#ffe4e6; --ind:#4f46e5; --ind-s:#e0e7ff; --ok:#065f46; --ok-s:#d1fae5;
+      --bg1: #fff1f5;
+      --bg2: #eef2ff;
+      --card: rgba(255, 255, 255, 0.92);
+      --line: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --mut: #64748b;
+      --rose: #e11d48;
+      --rose-s: #ffe4e6;
+      --ind: #4f46e5;
+      --ind-s: #e0e7ff;
+      --ok: #047857;
+      --ok-s: #d1fae5;
+      --shadow: 0 18px 40px -22px rgba(79, 70, 229, 0.25);
     }
     * { box-sizing: border-box; }
     html, body { overscroll-behavior-y: none; }
-    body { margin:0; font-family: system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
-    .wrap { max-width:1020px; margin:20px auto; padding:0 14px 64px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:12px; box-shadow:0 8px 24px -16px rgba(0,0,0,.18); }
-    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    input, select, textarea, button { padding:8px 11px; border-radius:11px; border:1px solid var(--line); font-size:0.9rem; background:#fff; color:var(--text); }
-    button { cursor:pointer; font-weight:600; }
-    button.pri { background:var(--rose); color:#fff; border-color:var(--rose); }
-    button.sec { background:var(--ind); color:#fff; border-color:var(--ind); }
-    button.ok { background:var(--ok-s); color:var(--ok); border-color:transparent; }
-    button.del { background:#fee2e2; color:#991b1b; border-color:transparent; }
-    .mut { color:var(--mut); font-size:0.84rem; }
-    .tabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
-    .tabs button { border-radius:999px; padding:9px 15px; }
-    .tabs button.active { background:#18181b; color:#fff; border-color:#18181b; }
-    .panel { display:none; }
-    .panel.active { display:block; }
-    .subtabs { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
-    .subtabs button { border-radius:10px; padding:7px 11px; font-size:0.82rem; }
-    .subtabs button.active { background:var(--ind-s); color:#3730a3; border-color:transparent; }
-    .chip { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); font-size:0.8rem; cursor:pointer; background:#fff; }
-    .chip.active { background:#18181b; color:#fff; border-color:#18181b; }
-    .chip .x { border:none; background:transparent; color:inherit; padding:0; cursor:pointer; }
-    .item { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:11px 0; border-top:1px solid #f1f5f9; flex-wrap:wrap; }
-    .item:first-child { border-top:none; }
-    .done { text-decoration:line-through; opacity:.55; }
-    textarea.essay { width:100%; min-height:84px; resize:vertical; background:#fcfcff; }
-    .kpi { font-size:1.35rem; font-weight:800; }
-    .dday-badge { display:inline-block; padding:4px 10px; border-radius:999px; background:var(--rose-s); color:#9f1239; font-weight:800; font-size:0.82rem; margin-right:8px; }
-    .dday-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:12px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 0%, #fecdd3 0%, transparent 38%),
+        radial-gradient(circle at 92% 8%, #c7d2fe 0%, transparent 42%),
+        linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+      min-height: 100dvh;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 16px 14px 84px; }
+
+    .hero {
+      background: linear-gradient(135deg, #1e1b4b 0%, #881337 58%, #e11d48 100%);
+      color: #fff;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 22px 44px -20px rgba(136, 19, 55, 0.55);
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 220px; height: 220px;
+      right: -55px; top: -70px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      pointer-events: none;
+    }
+    .hero-top { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 46px; height: 46px; border-radius: 15px;
+      background: rgba(255,255,255,0.16); backdrop-filter: blur(8px);
+      display: grid; place-items: center; font-size: 1.35rem;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    .hero h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 4px; padding: 3px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.16); font-size: 0.78rem; color: #ffe4e6;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 999px; background: #34d399; box-shadow: 0 0 8px #34d399; }
+
+    .room-box { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .room-box input {
+      background: rgba(255,255,255,0.95); border: none; border-radius: 14px;
+      padding: 10px 13px; width: 170px; font-weight: 700; color: #0f172a;
+    }
+    .room-box button {
+      background: #fff; color: #881337; border: none; border-radius: 14px;
+      padding: 10px 15px; font-weight: 800; cursor: pointer;
+    }
+
+    .nav-dock {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: rgba(255,255,255,0.75); backdrop-filter: blur(14px);
+      padding: 6px; border-radius: 20px; border: 1px solid var(--line);
+      margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--mut);
+      padding: 11px 10px; border-radius: 15px; font-weight: 800; font-size: 0.88rem;
+      cursor: pointer; transition: all .18s ease;
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--rose), var(--ind));
+      color: #fff; box-shadow: 0 10px 20px -10px rgba(79,70,229,0.65);
+    }
+
+    .panel { display: none; animation: fadeUp .2s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    .card {
+      background: var(--card); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); border-radius: 22px;
+      padding: 18px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .stat { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+    .stat .label { font-size: 0.76rem; color: var(--mut); font-weight: 700; }
+    .stat .val { font-size: 1.3rem; font-weight: 900; margin-top: 4px; letter-spacing: -0.02em; }
+
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select, textarea {
+      padding: 10px 12px; border-radius: 13px; border: 1px solid #cbd5e1;
+      font-size: 0.9rem; background: #fff; color: var(--text); outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--ind); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+    button {
+      padding: 10px 14px; border-radius: 13px; border: 1px solid #e2e8f0;
+      font-size: 0.86rem; font-weight: 700; background: #fff; color: var(--text); cursor: pointer;
+    }
+    button.pri { background: linear-gradient(135deg, #e11d48, #f43f5e); color: #fff; border: none; }
+    button.sec { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; border: none; }
+    button.ok { background: var(--ok-s); color: var(--ok); border: none; }
+    button.del { background: #ffe4e6; color: #be123c; border: none; }
+    button.ghost { background: #f1f5f9; color: #334155; border: none; }
+
+    .mut { color: var(--mut); font-size: 0.83rem; }
+    .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+    .subtabs button { border-radius: 999px; padding: 7px 13px; font-size: 0.8rem; background: #f8fafc; }
+    .subtabs button.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px; background: #f1f5f9;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; border: 1px solid transparent;
+    }
+    .chip.active { background: var(--ind-s); color: #3730a3; border-color: #a5b4fc; }
+    .chip .x { border: none; background: transparent; color: inherit; padding: 0; font-size: 0.95rem; line-height: 1; }
+
+    .item {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 12px; padding: 13px 0; border-top: 1px solid #f1f5f9; flex-wrap: wrap;
+    }
+    .item:first-child { border-top: none; padding-top: 2px; }
+    .done { text-decoration: line-through; opacity: 0.5; }
+
+    .dday-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .dday-card {
+      border-radius: 20px; padding: 16px; color: #fff;
+      background: linear-gradient(135deg, #4f46e5 0%, #e11d48 100%);
+      box-shadow: 0 14px 28px -14px rgba(79,70,229,0.55);
+    }
+    .dday-card:nth-child(2) { background: linear-gradient(135deg, #be123c 0%, #fb7185 100%); }
+    .dday-card:nth-child(3) { background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%); }
+    .dday-num { font-size: 1.7rem; font-weight: 900; letter-spacing: -0.03em; margin-top: 4px; }
+
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 800; background: var(--rose-s); color: #be123c; margin-right: 6px;
+    }
+    .badge.ind { background: var(--ind-s); color: #3730a3; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    textarea.essay {
+      width: 100%; min-height: 82px; margin-top: 10px;
+      resize: vertical; background: #f8fafc; border-radius: 14px;
+    }
   </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="card">
-    <div class="row" style="justify-content:space-between;">
-      <div>
-        <h2 style="margin:0;">Date & Study Studio</h2>
-        <div class="mut" id="status">방 코드를 입력하고 연결하세요.</div>
+  <header class="hero">
+    <div class="hero-top">
+      <div class="brand">
+        <div class="brand-badge">💌</div>
+        <div>
+          <h1>Date & Study Studio</h1>
+          <div class="status-pill"><span class="dot"></span><span id="status">방 코드를 입력하고 연결하세요</span></div>
+        </div>
       </div>
-      <div class="row">
-        <input id="roomCodeInput" placeholder="방 코드 (예: LOVE-9482)" style="width:170px" />
-        <button class="sec" id="connectBtn">방 연결</button>
+      <div class="room-box">
+        <input id="roomCodeInput" placeholder="방 코드 (예: LOVE-9482)" />
+        <button id="connectBtn">방 연결</button>
       </div>
     </div>
-  </div>
+  </header>
 
-  <div class="tabs">
-    <button class="active" data-tab="date" onclick="showTab('date')">데이트·비용·정산</button>
-    <button data-tab="dday" onclick="showTab('dday')">디데이·리마인더</button>
-    <button data-tab="study" onclick="showTab('study')">학습 관리</button>
-  </div>
+  <nav class="nav-dock">
+    <button class="nav-btn active" data-tab="date" onclick="showTab('date')">데이트·정산</button>
+    <button class="nav-btn" data-tab="dday" onclick="showTab('dday')">디데이</button>
+    <button class="nav-btn" data-tab="study" onclick="showTab('study')">학습 보드</button>
+  </nav>
 
-  <!-- 데이트/비용/정산 -->
   <section id="date" class="panel active">
+    <div class="stats-row">
+      <div class="stat">
+        <div class="label">미정산 밸런스</div>
+        <div class="val" id="balanceTxt" style="color:var(--rose)">0원</div>
+      </div>
+      <div class="stat">
+        <div class="label">이번 기록 총액</div>
+        <div class="val" id="totalSpendTxt">0원</div>
+      </div>
+      <div class="stat">
+        <div class="label">미정산 건수</div>
+        <div class="val" id="unsettledCountTxt">0건</div>
+      </div>
+    </div>
+
     <div class="card">
-      <div class="mut">미정산 밸런스</div>
-      <div class="kpi" id="balanceTxt">0원</div>
-      <div class="row" style="margin-top:10px;">
+      <div class="row">
         <input id="dDate" type="date" />
         <input id="dTitle" placeholder="내역 (예: 저녁 식사)" style="flex:1;min-width:160px" />
         <select id="dCat"><option>식사</option><option>카페</option><option>영화/공연</option><option>교통</option><option>숙박/여행</option><option>선물/쇼핑</option><option>기타</option></select>
-        <input id="dAmt" type="number" placeholder="금액" style="width:110px" />
+        <input id="dAmt" type="number" placeholder="금액" style="width:115px" />
         <select id="dPayer"><option value="me">내가 결제</option><option value="partner">연인이 결제</option></select>
         <select id="dRatio"><option value="0.5">5:5</option><option value="0.7">내 70%</option><option value="0.3">내 30%</option><option value="1">내 100%</option><option value="0">연인 100%</option></select>
-        <button class="pri" id="addLogBtn">추가</button>
+        <button class="pri" id="addLogBtn">+ 추가</button>
       </div>
     </div>
-    <div class="card" id="logList"><div class="mut">기록 없음</div></div>
+
+    <div class="card">
+      <div class="section-head">
+        <div class="subtabs" style="margin:0;">
+          <button class="active" id="dateSubActive" onclick="setDateSub('ACTIVE')">기록</button>
+          <button id="dateSubTrash" onclick="setDateSub('TRASH')">휴지통 (<span id="dateTrashCnt">0</span>)</button>
+        </div>
+        <button class="del" id="emptyDateTrashBtn" style="display:none;padding:6px 11px;font-size:0.78rem;">휴지통 비우기</button>
+      </div>
+      <div id="logList"><div class="mut">기록 없음</div></div>
+    </div>
   </section>
 
-  <!-- 디데이 & 리마인더 -->
   <section id="dday" class="panel">
     <div class="dday-grid" id="ddayTopCards"></div>
     <div class="card">
-      <h3 style="margin:0 0 8px;">디데이 / 기념일 추가</h3>
-      <div class="row">
+      <div class="row" style="margin-bottom:10px;">
         <input id="rDate" type="date" />
-        <input id="rTitle" placeholder="예: 1000일 기념일 / 여행 출발" style="flex:1;min-width:180px" />
+        <input id="rTitle" placeholder="예: 1000일 기념일 / 시험 D-day" style="flex:1;min-width:180px" />
         <select id="rType"><option>기념일</option><option>여행</option><option>시험</option><option>정산/이체</option></select>
-        <button class="pri" id="addRemBtn">등록</button>
+        <button class="pri" id="addRemBtn">디데이 등록</button>
       </div>
-      <div id="remList" style="margin-top:10px;"><div class="mut">등록된 디데이 없음</div></div>
+      <div class="section-head">
+        <div class="subtabs" style="margin:0;">
+          <button class="active" id="remSubActive" onclick="setRemSub('ACTIVE')">디데이 목록</button>
+          <button id="remSubTrash" onclick="setRemSub('TRASH')">휴지통 (<span id="remTrashCnt">0</span>)</button>
+        </div>
+        <button class="del" id="emptyRemTrashBtn" style="display:none;padding:6px 11px;font-size:0.78rem;">휴지통 비우기</button>
+      </div>
+      <div id="remList"><div class="mut">등록된 디데이 없음</div></div>
     </div>
   </section>
 
-  <!-- 학습 관리 -->
   <section id="study" class="panel">
     <div class="card">
-      <div class="row" style="margin-bottom:8px;">
-        <span class="mut">과목</span>
-        <input id="newSubj" placeholder="새 과목 추가" style="width:140px" />
-        <button id="addSubjBtn">+ 추가</button>
+      <div class="row" style="margin-bottom:10px;">
+        <input id="newSubj" placeholder="새 과목 추가" style="width:150px" />
+        <button class="ghost" id="addSubjBtn">+ 과목</button>
         <div id="subjChips" class="row"></div>
       </div>
 
@@ -122,11 +274,11 @@ window.addEventListener('unhandledrejection', e => { document.body.insertAdjacen
         <button data-sub="학원 보충" onclick="setSubTab('학원 보충')">학원 보충</button>
         <button data-sub="시험" onclick="setSubTab('시험')">시험</button>
         <button data-sub="자습" onclick="setSubTab('자습')">자습</button>
-        <button data-sub="DONE" onclick="setSubTab('DONE')">완료 탭</button>
-        <button data-sub="DELETED" onclick="setSubTab('DELETED')">삭제 탭</button>
+        <button data-sub="DONE" onclick="setSubTab('DONE')">완료</button>
+        <button data-sub="DELETED" onclick="setSubTab('DELETED')">휴지통</button>
       </div>
 
-      <div class="row" style="margin-bottom:8px;">
+      <div class="row">
         <select id="tCat">
           <option>숙제</option><option>수행평가</option><option>학원 정규</option>
           <option>학원 보충</option><option>시험</option><option>자습</option>
@@ -158,6 +310,8 @@ window.addEventListener('unhandledrejection', e => { document.body.insertAdjacen
   let subjects = ['국어', '수학', '영어', '한국사'];
   let activeSubject = '수학';
   let subTab = 'ALL';
+  let dateSub = 'ACTIVE';
+  let remSub = 'ACTIVE';
   let channel = null;
 
   const today = () => new Date().toISOString().slice(0, 10);
@@ -174,8 +328,24 @@ window.addEventListener('unhandledrejection', e => { document.body.insertAdjacen
 
   window.showTab = (id) => {
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
     document.getElementById(id).classList.add('active');
+  };
+
+  window.setDateSub = (v) => {
+    dateSub = v;
+    dateSubActive.classList.toggle('active', v === 'ACTIVE');
+    dateSubTrash.classList.toggle('active', v === 'TRASH');
+    emptyDateTrashBtn.style.display = v === 'TRASH' ? 'inline-block' : 'none';
+    refreshLogs();
+  };
+
+  window.setRemSub = (v) => {
+    remSub = v;
+    remSubActive.classList.toggle('active', v === 'ACTIVE');
+    remSubTrash.classList.toggle('active', v === 'TRASH');
+    emptyRemTrashBtn.style.display = v === 'TRASH' ? 'inline-block' : 'none';
+    refreshReminders();
   };
 
   window.setSubTab = (sub) => {
@@ -254,7 +424,7 @@ window.addEventListener('unhandledrejection', e => { document.body.insertAdjacen
     await supabase.from('date_logs').insert({
       room_id: room.id, date: dDate.value || today(), title: dTitle.value.trim(),
       cat: dCat.value, amt: Number(dAmt.value) || 0, payer: dPayer.value,
-      ratio: Number(dRatio.value), settled: false
+      ratio: Number(dRatio.value), settled: false, is_deleted: false, deleted_at: null
     });
     dTitle.value = ''; dAmt.value = '';
     await refreshLogs();
@@ -263,40 +433,72 @@ window.addEventListener('unhandledrejection', e => { document.body.insertAdjacen
   async function refreshLogs() {
     if (!room) return;
     const { data } = await supabase.from('date_logs').select('*').eq('room_id', room.id).order('id', { ascending: false });
-    const rows = data || [];
-    let bal = 0;
-    rows.filter(r => !r.settled).forEach(r => {
-      const my = Number(r.amt) * Number(r.ratio ?? 0.5);
-      bal += r.payer === 'me' ? (Number(r.amt) - my) : (-my);
+    const all = data || [];
+    const activeRows = all.filter(r => !r.is_deleted);
+    const trashRows = all.filter(r => !!r.is_deleted);
+    dateTrashCnt.textContent = trashRows.length;
+
+    let bal = 0, total = 0, unsettled = 0;
+    activeRows.forEach(r => {
+      total += Number(r.amt) || 0;
+      if (!r.settled) {
+        unsettled++;
+        const my = Number(r.amt) * Number(r.ratio ?? 0.5);
+        bal += r.payer === 'me' ? (Number(r.amt) - my) : (-my);
+      }
     });
-    balanceTxt.textContent = bal === 0 ? '정산 완료 (0원)' : bal > 0 ? `연인→나 ${fmtMoney(bal)}` : `나→연인 ${fmtMoney(-bal)}`;
+    balanceTxt.textContent = bal === 0 ? '정산 완료' : bal > 0 ? `연인→나 ${fmtMoney(bal)}` : `나→연인 ${fmtMoney(-bal)}`;
+    totalSpendTxt.textContent = fmtMoney(total);
+    unsettledCountTxt.textContent = `${unsettled}건`;
+
+    const rows = dateSub === 'TRASH' ? trashRows : activeRows;
     logList.innerHTML = rows.length ? rows.map(r => `
       <div class="item">
         <div>
-          <strong class="${r.settled?'done':''}">[${r.date}] ${r.title}</strong>
-          <div class="mut">${r.cat} · ${fmtMoney(r.amt)} · ${r.payer==='me'?'나':'연인'} 결제 · 내 부담 ${Math.round((r.ratio??0.5)*100)}%</div>
+          <span class="badge">${r.cat}</span>
+          <strong class="${r.settled?'done':''}">${r.title}</strong>
+          <div class="mut" style="margin-top:4px;">${r.date} · ${fmtMoney(r.amt)} · ${r.payer==='me'?'나':'연인'} 결제 · 내 부담 ${Math.round((r.ratio??0.5)*100)}%</div>
         </div>
         <div class="row">
-          <button data-settle="${r.id}" data-v="${!r.settled}">${r.settled?'정산완료':'미정산'}</button>
-          <button class="del" data-dellog="${r.id}">삭제</button>
+          ${dateSub === 'ACTIVE' ? `
+            <button class="ghost" data-settle="${r.id}" data-v="${!r.settled}">${r.settled?'정산완료':'미정산'}</button>
+            <button class="del" data-trashlog="${r.id}">휴지통</button>
+          ` : `
+            <button class="ok" data-restorelog="${r.id}">복원</button>
+            <button class="del" data-purgelog="${r.id}">영구삭제</button>
+          `}
         </div>
-      </div>`).join('') : '<div class="mut">기록 없음</div>';
+      </div>`).join('') : `<div class="mut">${dateSub === 'TRASH' ? '휴지통이 비어있음' : '기록 없음'}</div>`;
 
     logList.querySelectorAll('[data-settle]').forEach(b => b.onclick = async () => {
       await supabase.from('date_logs').update({ settled: b.dataset.v === 'true' }).eq('id', b.dataset.settle);
       await refreshLogs();
     });
-    logList.querySelectorAll('[data-dellog]').forEach(b => b.onclick = async () => {
-      await supabase.from('date_logs').delete().eq('id', b.dataset.dellog);
+    logList.querySelectorAll('[data-trashlog]').forEach(b => b.onclick = async () => {
+      await supabase.from('date_logs').update({ is_deleted: true, deleted_at: new Date().toISOString() }).eq('id', b.dataset.trashlog);
+      await refreshLogs();
+    });
+    logList.querySelectorAll('[data-restorelog]').forEach(b => b.onclick = async () => {
+      await supabase.from('date_logs').update({ is_deleted: false, deleted_at: null }).eq('id', b.dataset.restorelog);
+      await refreshLogs();
+    });
+    logList.querySelectorAll('[data-purgelog]').forEach(b => b.onclick = async () => {
+      await supabase.from('date_logs').delete().eq('id', b.dataset.purgelog);
       await refreshLogs();
     });
   }
+
+  emptyDateTrashBtn.onclick = async () => {
+    if (!room) return;
+    await supabase.from('date_logs').delete().eq('room_id', room.id).eq('is_deleted', true);
+    await refreshLogs();
+  };
 
   addRemBtn.onclick = async () => {
     if (!room || !rTitle.value.trim()) return;
     await supabase.from('reminders').insert({
       room_id: room.id, date: rDate.value || today(),
-      title: rTitle.value.trim(), type: rType.value, done: false
+      title: rTitle.value.trim(), type: rType.value, done: false, is_deleted: false, deleted_at: null
     });
     rTitle.value = '';
     await refreshReminders();
@@ -305,37 +507,61 @@ window.addEventListener('unhandledrejection', e => { document.body.insertAdjacen
   async function refreshReminders() {
     if (!room) return;
     const { data } = await supabase.from('reminders').select('*').eq('room_id', room.id).order('date', { ascending: true });
-    const rows = data || [];
-    const upcoming = rows.filter(r => !r.done).slice(0, 3);
+    const all = data || [];
+    const activeRows = all.filter(r => !r.is_deleted);
+    const trashRows = all.filter(r => !!r.is_deleted);
+    remTrashCnt.textContent = trashRows.length;
+
+    const upcoming = activeRows.filter(r => !r.done).slice(0, 3);
     ddayTopCards.innerHTML = upcoming.length ? upcoming.map(r => `
-      <div class="card" style="margin-bottom:0;">
-        <div class="mut">${r.type} · ${r.date}</div>
-        <div class="kpi" style="margin-top:4px;">${calcDday(r.date)}</div>
-        <div style="margin-top:4px;font-weight:700;">${r.title}</div>
+      <div class="dday-card">
+        <div style="font-size:0.78rem;opacity:0.9;font-weight:700;">${r.type} · ${r.date}</div>
+        <div class="dday-num">${calcDday(r.date)}</div>
+        <div style="margin-top:4px;font-weight:800;">${r.title}</div>
       </div>`).join('') : '';
 
+    const rows = remSub === 'TRASH' ? trashRows : activeRows;
     remList.innerHTML = rows.length ? rows.map(r => `
       <div class="item">
         <div>
-          <span class="dday-badge">${calcDday(r.date)}</span>
+          <span class="badge">${calcDday(r.date)}</span>
           <strong class="${r.done?'done':''}">${r.title}</strong>
           <span class="mut">· ${r.type} · ${r.date}</span>
         </div>
         <div class="row">
-          <button data-remdone="${r.id}" data-v="${!r.done}">${r.done?'되돌리기':'완료'}</button>
-          <button class="del" data-delrem="${r.id}">삭제</button>
+          ${remSub === 'ACTIVE' ? `
+            <button class="ghost" data-remdone="${r.id}" data-v="${!r.done}">${r.done?'되돌리기':'완료'}</button>
+            <button class="del" data-trashrem="${r.id}">휴지통</button>
+          ` : `
+            <button class="ok" data-restorerem="${r.id}">복원</button>
+            <button class="del" data-purgerem="${r.id}">영구삭제</button>
+          `}
         </div>
-      </div>`).join('') : '<div class="mut">등록된 디데이 없음</div>';
+      </div>`).join('') : `<div class="mut">${remSub === 'TRASH' ? '휴지통이 비어있음' : '등록된 디데이 없음'}</div>`;
 
     remList.querySelectorAll('[data-remdone]').forEach(b => b.onclick = async () => {
       await supabase.from('reminders').update({ done: b.dataset.v === 'true' }).eq('id', b.dataset.remdone);
       await refreshReminders();
     });
-    remList.querySelectorAll('[data-delrem]').forEach(b => b.onclick = async () => {
-      await supabase.from('reminders').delete().eq('id', b.dataset.delrem);
+    remList.querySelectorAll('[data-trashrem]').forEach(b => b.onclick = async () => {
+      await supabase.from('reminders').update({ is_deleted: true, deleted_at: new Date().toISOString() }).eq('id', b.dataset.trashrem);
+      await refreshReminders();
+    });
+    remList.querySelectorAll('[data-restorerem]').forEach(b => b.onclick = async () => {
+      await supabase.from('reminders').update({ is_deleted: false, deleted_at: null }).eq('id', b.dataset.restorerem);
+      await refreshReminders();
+    });
+    remList.querySelectorAll('[data-purgerem]').forEach(b => b.onclick = async () => {
+      await supabase.from('reminders').delete().eq('id', b.dataset.purgerem);
       await refreshReminders();
     });
   }
+
+  emptyRemTrashBtn.onclick = async () => {
+    if (!room) return;
+    await supabase.from('reminders').delete().eq('room_id', room.id).eq('is_deleted', true);
+    await refreshReminders();
+  };
 
   addTaskBtn.onclick = async () => {
     if (!room || !tTitle.value.trim()) return;
@@ -361,12 +587,14 @@ window.addEventListener('unhandledrejection', e => { document.body.insertAdjacen
       <div class="card">
         <div class="item" style="padding-top:0;">
           <div>
-            <strong class="${r.status==='DONE'?'done':''}">[${r.cat}/${r.subject}] ${r.title}</strong>
-            <span class="mut">· 마감 ${r.due} (${calcDday(r.due)})</span>
+            <span class="badge ind">${r.cat}</span>
+            <span class="badge">${r.subject}</span>
+            <strong class="${r.status==='DONE'?'done':''}">${r.title}</strong>
+            <div class="mut" style="margin-top:4px;">마감 ${r.due} (${calcDday(r.due)})</div>
           </div>
           <div class="row">
-            ${r.status==='ACTIVE' ? `<button class="ok" data-st="${r.id}" data-v="DONE">완료</button><button class="del" data-st="${r.id}" data-v="DELETED">삭제</button>` : ''}
-            ${r.status==='DONE' ? `<button data-st="${r.id}" data-v="ACTIVE">되돌리기</button><button class="del" data-st="${r.id}" data-v="DELETED">삭제</button>` : ''}
+            ${r.status==='ACTIVE' ? `<button class="ok" data-st="${r.id}" data-v="DONE">완료</button><button class="del" data-st="${r.id}" data-v="DELETED">휴지통</button>` : ''}
+            ${r.status==='DONE' ? `<button class="ghost" data-st="${r.id}" data-v="ACTIVE">되돌리기</button><button class="del" data-st="${r.id}" data-v="DELETED">휴지통</button>` : ''}
             ${r.status==='DELETED' ? `<button class="ok" data-st="${r.id}" data-v="ACTIVE">복원</button><button class="del" data-purge="${r.id}">영구삭제</button>` : ''}
           </div>
         </div>
