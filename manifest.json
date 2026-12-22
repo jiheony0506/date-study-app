@@ -1,0 +1,10 @@
+{
+  "name": "Date & Study Studio",
+  "short_name": "DateStudy",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4fa",
+  "theme_color": "#18181b",
+  "icons": []
+}
