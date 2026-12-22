@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#18181b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f43f5e'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath d='M30 38h28c4 0 6 2 6 6v48c-5-4-12-6-20-6H30V38zm68 0H70c-4 0-6 2-6 6v48c5-4 12-6 20-6h14V38z' fill='%23fff8f6' opacity='.95'/%3E%3Cpath d='M64 81c-9-7-17-13-17-20a7 7 0 0 1 13-4l4 5 4-5a7 7 0 0 1 13 4c0 7-8 13-17 20z' fill='%23e11d48'/%3E%3C/svg%3E" />
+  <title>Date & Study Studio</title>
+  <style>
+    :root {
+      --bg:#f6f4fa; --card:#fff; --line:#e5e7eb; --text:#18181b; --mut:#6b7280;
+      --rose:#e11d48; --rose-s:#ffe4e6; --ind:#4f46e5; --ind-s:#e0e7ff; --ok:#065f46; --ok-s:#d1fae5;
+    }
+    * { box-sizing: border-box; }
+    html, body { overscroll-behavior-y: none; }
+    body { margin:0; font-family: system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1020px; margin:20px auto; padding:0 14px 64px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:12px; box-shadow:0 8px 24px -16px rgba(0,0,0,.18); }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    input, select, textarea, button { padding:8px 11px; border-radius:11px; border:1px solid var(--line); font-size:0.9rem; background:#fff; color:var(--text); }
+    button { cursor:pointer; font-weight:600; }
+    button.pri { background:var(--rose); color:#fff; border-color:var(--rose); }
+    button.sec { background:var(--ind); color:#fff; border-color:var(--ind); }
+    button.ok { background:var(--ok-s); color:var(--ok); border-color:transparent; }
+    button.del { background:#fee2e2; color:#991b1b; border-color:transparent; }
+    .mut { color:var(--mut); font-size:0.84rem; }
+    .tabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+    .tabs button { border-radius:999px; padding:9px 15px; }
+    .tabs button.active { background:#18181b; color:#fff; border-color:#18181b; }
+    .panel { display:none; }
+    .panel.active { display:block; }
+    .subtabs { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+    .subtabs button { border-radius:10px; padding:7px 11px; font-size:0.82rem; }
+    .subtabs button.active { background:var(--ind-s); color:#3730a3; border-color:transparent; }
+    .chip { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); font-size:0.8rem; cursor:pointer; background:#fff; }
+    .chip.active { background:#18181b; color:#fff; border-color:#18181b; }
+    .chip .x { border:none; background:transparent; color:inherit; padding:0; cursor:pointer; }
+    .item { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:11px 0; border-top:1px solid #f1f5f9; flex-wrap:wrap; }
+    .item:first-child { border-top:none; }
+    .done { text-decoration:line-through; opacity:.55; }
+    textarea.essay { width:100%; min-height:84px; resize:vertical; background:#fcfcff; }
+    .kpi { font-size:1.35rem; font-weight:800; }
+    .dday-badge { display:inline-block; padding:4px 10px; border-radius:999px; background:var(--rose-s); color:#9f1239; font-weight:800; font-size:0.82rem; margin-right:8px; }
+    .dday-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:12px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <h2 style="margin:0;">Date & Study Studio</h2>
+        <div class="mut" id="status">방 코드를 입력하고 연결하세요.</div>
+      </div>
+      <div class="row">
+        <input id="roomCodeInput" placeholder="방 코드 (예: LOVE-9482)" style="width:170px" />
+        <button class="sec" id="connectBtn">방 연결</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="active" data-tab="date" onclick="showTab('date')">데이트·비용·정산</button>
+    <button data-tab="dday" onclick="showTab('dday')">디데이·리마인더</button>
+    <button data-tab="study" onclick="showTab('study')">학습 관리</button>
+  </div>
+
+  <!-- 데이트/비용/정산 -->
+  <section id="date" class="panel active">
+    <div class="card">
+      <div class="mut">미정산 밸런스</div>
+      <div class="kpi" id="balanceTxt">0원</div>
+      <div class="row" style="margin-top:10px;">
+        <input id="dDate" type="date" />
+        <input id="dTitle" placeholder="내역 (예: 저녁 식사)" style="flex:1;min-width:160px" />
+        <select id="dCat"><option>식사</option><option>카페</option><option>영화/공연</option><option>교통</option><option>숙박/여행</option><option>선물/쇼핑</option><option>기타</option></select>
+        <input id="dAmt" type="number" placeholder="금액" style="width:110px" />
+        <select id="dPayer"><option value="me">내가 결제</option><option value="partner">연인이 결제</option></select>
+        <select id="dRatio"><option value="0.5">5:5</option><option value="0.7">내 70%</option><option value="0.3">내 30%</option><option value="1">내 100%</option><option value="0">연인 100%</option></select>
+        <button class="pri" id="addLogBtn">추가</button>
+      </div>
+    </div>
+    <div class="card" id="logList"><div class="mut">기록 없음</div></div>
+  </section>
+
+  <!-- 디데이 & 리마인더 -->
+  <section id="dday" class="panel">
+    <div class="dday-grid" id="ddayTopCards"></div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;">디데이 / 기념일 추가</h3>
+      <div class="row">
+        <input id="rDate" type="date" />
+        <input id="rTitle" placeholder="예: 1000일 기념일 / 여행 출발" style="flex:1;min-width:180px" />
+        <select id="rType"><option>기념일</option><option>여행</option><option>시험</option><option>정산/이체</option></select>
+        <button class="pri" id="addRemBtn">등록</button>
+      </div>
+      <div id="remList" style="margin-top:10px;"><div class="mut">등록된 디데이 없음</div></div>
+    </div>
+  </section>
+
+  <!-- 학습 관리 -->
+  <section id="study" class="panel">
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <span class="mut">과목</span>
+        <input id="newSubj" placeholder="새 과목 추가" style="width:140px" />
+        <button id="addSubjBtn">+ 추가</button>
+        <div id="subjChips" class="row"></div>
+      </div>
+
+      <div class="subtabs" id="subTabs">
+        <button class="active" data-sub="ALL" onclick="setSubTab('ALL')">전체</button>
+        <button data-sub="숙제" onclick="setSubTab('숙제')">숙제</button>
+        <button data-sub="수행평가" onclick="setSubTab('수행평가')">수행평가</button>
+        <button data-sub="학원 정규" onclick="setSubTab('학원 정규')">학원 정규</button>
+        <button data-sub="학원 보충" onclick="setSubTab('학원 보충')">학원 보충</button>
+        <button data-sub="시험" onclick="setSubTab('시험')">시험</button>
+        <button data-sub="자습" onclick="setSubTab('자습')">자습</button>
+        <button data-sub="DONE" onclick="setSubTab('DONE')">완료 탭</button>
+        <button data-sub="DELETED" onclick="setSubTab('DELETED')">삭제 탭</button>
+      </div>
+
+      <div class="row" style="margin-bottom:8px;">
+        <select id="tCat">
+          <option>숙제</option><option>수행평가</option><option>학원 정규</option>
+          <option>학원 보충</option><option>시험</option><option>자습</option>
+        </select>
+        <select id="tSubj"></select>
+        <input id="tTitle" placeholder="할 일 / 범위" style="flex:1;min-width:170px" />
+        <input id="tDue" type="date" />
+        <button class="sec" id="addTaskBtn">등록</button>
+      </div>
+      <textarea id="tEtc" class="essay" placeholder="기타 사항 (서술형 메모)"></textarea>
+    </div>
+
+    <div id="taskList"></div>
+  </section>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://yzkwadlamdpbjowmqsnt.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_SfVl-iQx7HrvV7LRzu4wig_FuIAIEHw';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  let room = null;
+  let subjects = ['국어', '수학', '영어', '한국사'];
+  let activeSubject = '수학';
+  let subTab = 'ALL';
+  let channel = null;
+
+  const today = () => new Date().toISOString().slice(0, 10);
+  const fmtMoney = n => `${Math.round(n).toLocaleString()}원`;
+  const calcDday = (dateStr) => {
+    const diff = Math.round((new Date(dateStr + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 86400000);
+    if (diff === 0) return 'D-DAY';
+    return diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
+  };
+
+  dDate.value = today();
+  rDate.value = today();
+  tDue.value = today();
+
+  window.showTab = (id) => {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.getElementById(id).classList.add('active');
+  };
+
+  window.setSubTab = (sub) => {
+    subTab = sub;
+    document.querySelectorAll('#subTabs button').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+    refreshTasks();
+  };
+
+  function renderSubjects() {
+    subjChips.innerHTML = subjects.map(s => `
+      <span class="chip ${s===activeSubject?'active':''}" data-pick="${s}">
+        ${s}<button class="x" data-del-subj="${s}">×</button>
+      </span>`).join('');
+    tSubj.innerHTML = subjects.map(s => `<option ${s===activeSubject?'selected':''}>${s}</option>`).join('');
+
+    subjChips.querySelectorAll('[data-pick]').forEach(el => {
+      el.onclick = () => { activeSubject = el.dataset.pick; renderSubjects(); };
+    });
+    subjChips.querySelectorAll('[data-del-subj]').forEach(btn => {
+      btn.onclick = async (e) => {
+        e.stopPropagation();
+        if (subjects.length <= 1) return;
+        subjects = subjects.filter(x => x !== btn.dataset.delSubj);
+        if (activeSubject === btn.dataset.delSubj) activeSubject = subjects[0];
+        if (room) await supabase.from('rooms').update({ subjects }).eq('id', room.id);
+        renderSubjects();
+      };
+    });
+  }
+
+  addSubjBtn.onclick = async () => {
+    const v = newSubj.value.trim();
+    if (!v || subjects.includes(v)) return;
+    subjects.push(v); activeSubject = v; newSubj.value = '';
+    if (room) await supabase.from('rooms').update({ subjects }).eq('id', room.id);
+    renderSubjects();
+  };
+
+  const savedCode = localStorage.getItem('couple_room_code') || '';
+  if (savedCode) { roomCodeInput.value = savedCode; connectRoom(savedCode); }
+  connectBtn.onclick = () => connectRoom(roomCodeInput.value);
+
+  async function connectRoom(raw) {
+    const code = (raw || '').trim().toUpperCase();
+    if (!code) return;
+    localStorage.setItem('couple_room_code', code);
+    status.textContent = '연결 중...';
+
+    let { data, error } = await supabase.from('rooms').select('*').eq('room_code', code).maybeSingle();
+    if (error) { status.textContent = '오류: ' + error.message; return; }
+    if (!data) {
+      const ins = await supabase.from('rooms').insert({ room_code: code, subjects }).select().single();
+      if (ins.error) { status.textContent = '방 생성 오류: ' + ins.error.message; return; }
+      data = ins.data;
+    }
+    room = data;
+    if (Array.isArray(room.subjects) && room.subjects.length) {
+      subjects = room.subjects;
+      activeSubject = subjects[0];
+    }
+    renderSubjects();
+    status.textContent = `연결됨 · 방 ${room.room_code}`;
+
+    if (channel) supabase.removeChannel(channel);
+    channel = supabase.channel('room-' + room.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'date_logs', filter: `room_id=eq.${room.id}` }, refreshLogs)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'reminders', filter: `room_id=eq.${room.id}` }, refreshReminders)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'study_tasks', filter: `room_id=eq.${room.id}` }, refreshTasks)
+      .subscribe();
+
+    await Promise.all([refreshLogs(), refreshReminders(), refreshTasks()]);
+  }
+
+  addLogBtn.onclick = async () => {
+    if (!room || !dTitle.value.trim()) return;
+    await supabase.from('date_logs').insert({
+      room_id: room.id, date: dDate.value || today(), title: dTitle.value.trim(),
+      cat: dCat.value, amt: Number(dAmt.value) || 0, payer: dPayer.value,
+      ratio: Number(dRatio.value), settled: false
+    });
+    dTitle.value = ''; dAmt.value = '';
+    await refreshLogs();
+  };
+
+  async function refreshLogs() {
+    if (!room) return;
+    const { data } = await supabase.from('date_logs').select('*').eq('room_id', room.id).order('id', { ascending: false });
+    const rows = data || [];
+    let bal = 0;
+    rows.filter(r => !r.settled).forEach(r => {
+      const my = Number(r.amt) * Number(r.ratio ?? 0.5);
+      bal += r.payer === 'me' ? (Number(r.amt) - my) : (-my);
+    });
+    balanceTxt.textContent = bal === 0 ? '정산 완료 (0원)' : bal > 0 ? `연인→나 ${fmtMoney(bal)}` : `나→연인 ${fmtMoney(-bal)}`;
+    logList.innerHTML = rows.length ? rows.map(r => `
+      <div class="item">
+        <div>
+          <strong class="${r.settled?'done':''}">[${r.date}] ${r.title}</strong>
+          <div class="mut">${r.cat} · ${fmtMoney(r.amt)} · ${r.payer==='me'?'나':'연인'} 결제 · 내 부담 ${Math.round((r.ratio??0.5)*100)}%</div>
+        </div>
+        <div class="row">
+          <button data-settle="${r.id}" data-v="${!r.settled}">${r.settled?'정산완료':'미정산'}</button>
+          <button class="del" data-dellog="${r.id}">삭제</button>
+        </div>
+      </div>`).join('') : '<div class="mut">기록 없음</div>';
+
+    logList.querySelectorAll('[data-settle]').forEach(b => b.onclick = async () => {
+      await supabase.from('date_logs').update({ settled: b.dataset.v === 'true' }).eq('id', b.dataset.settle);
+      await refreshLogs();
+    });
+    logList.querySelectorAll('[data-dellog]').forEach(b => b.onclick = async () => {
+      await supabase.from('date_logs').delete().eq('id', b.dataset.dellog);
+      await refreshLogs();
+    });
+  }
+
+  addRemBtn.onclick = async () => {
+    if (!room || !rTitle.value.trim()) return;
+    await supabase.from('reminders').insert({
+      room_id: room.id, date: rDate.value || today(),
+      title: rTitle.value.trim(), type: rType.value, done: false
+    });
+    rTitle.value = '';
+    await refreshReminders();
+  };
+
+  async function refreshReminders() {
+    if (!room) return;
+    const { data } = await supabase.from('reminders').select('*').eq('room_id', room.id).order('date', { ascending: true });
+    const rows = data || [];
+    const upcoming = rows.filter(r => !r.done).slice(0, 3);
+    ddayTopCards.innerHTML = upcoming.length ? upcoming.map(r => `
+      <div class="card" style="margin-bottom:0;">
+        <div class="mut">${r.type} · ${r.date}</div>
+        <div class="kpi" style="margin-top:4px;">${calcDday(r.date)}</div>
+        <div style="margin-top:4px;font-weight:700;">${r.title}</div>
+      </div>`).join('') : '';
+
+    remList.innerHTML = rows.length ? rows.map(r => `
+      <div class="item">
+        <div>
+          <span class="dday-badge">${calcDday(r.date)}</span>
+          <strong class="${r.done?'done':''}">${r.title}</strong>
+          <span class="mut">· ${r.type} · ${r.date}</span>
+        </div>
+        <div class="row">
+          <button data-remdone="${r.id}" data-v="${!r.done}">${r.done?'되돌리기':'완료'}</button>
+          <button class="del" data-delrem="${r.id}">삭제</button>
+        </div>
+      </div>`).join('') : '<div class="mut">등록된 디데이 없음</div>';
+
+    remList.querySelectorAll('[data-remdone]').forEach(b => b.onclick = async () => {
+      await supabase.from('reminders').update({ done: b.dataset.v === 'true' }).eq('id', b.dataset.remdone);
+      await refreshReminders();
+    });
+    remList.querySelectorAll('[data-delrem]').forEach(b => b.onclick = async () => {
+      await supabase.from('reminders').delete().eq('id', b.dataset.delrem);
+      await refreshReminders();
+    });
+  }
+
+  addTaskBtn.onclick = async () => {
+    if (!room || !tTitle.value.trim()) return;
+    await supabase.from('study_tasks').insert({
+      room_id: room.id, cat: tCat.value, subject: tSubj.value || activeSubject,
+      title: tTitle.value.trim(), due: tDue.value || today(), etc: tEtc.value.trim(), status: 'ACTIVE'
+    });
+    tTitle.value = ''; tEtc.value = '';
+    await refreshTasks();
+  };
+
+  async function refreshTasks() {
+    if (!room) return;
+    const { data } = await supabase.from('study_tasks').select('*').eq('room_id', room.id).order('id', { ascending: false });
+    const rows = (data || []).filter(r => {
+      if (subTab === 'DONE') return r.status === 'DONE';
+      if (subTab === 'DELETED') return r.status === 'DELETED';
+      if (subTab === 'ALL') return r.status === 'ACTIVE';
+      return r.status === 'ACTIVE' && r.cat === subTab;
+    });
+
+    taskList.innerHTML = rows.length ? rows.map(r => `
+      <div class="card">
+        <div class="item" style="padding-top:0;">
+          <div>
+            <strong class="${r.status==='DONE'?'done':''}">[${r.cat}/${r.subject}] ${r.title}</strong>
+            <span class="mut">· 마감 ${r.due} (${calcDday(r.due)})</span>
+          </div>
+          <div class="row">
+            ${r.status==='ACTIVE' ? `<button class="ok" data-st="${r.id}" data-v="DONE">완료</button><button class="del" data-st="${r.id}" data-v="DELETED">삭제</button>` : ''}
+            ${r.status==='DONE' ? `<button data-st="${r.id}" data-v="ACTIVE">되돌리기</button><button class="del" data-st="${r.id}" data-v="DELETED">삭제</button>` : ''}
+            ${r.status==='DELETED' ? `<button class="ok" data-st="${r.id}" data-v="ACTIVE">복원</button><button class="del" data-purge="${r.id}">영구삭제</button>` : ''}
+          </div>
+        </div>
+        <textarea class="essay" data-etc="${r.id}" placeholder="기타 사항 (서술형)">${r.etc || ''}</textarea>
+      </div>`).join('') : '<div class="card mut">항목 없음</div>';
+
+    taskList.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => {
+      await supabase.from('study_tasks').update({ status: b.dataset.v }).eq('id', b.dataset.st);
+      await refreshTasks();
+    });
+    taskList.querySelectorAll('[data-purge]').forEach(b => b.onclick = async () => {
+      await supabase.from('study_tasks').delete().eq('id', b.dataset.purge);
+      await refreshTasks();
+    });
+    taskList.querySelectorAll('[data-etc]').forEach(ta => ta.onchange = async () => {
+      await supabase.from('study_tasks').update({ etc: ta.value }).eq('id', ta.dataset.etc);
+    });
+  }
+
+  renderSubjects();
+</script>
+</body>
+</html>
