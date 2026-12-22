@@ -2,7 +2,7 @@
   "name": "Date & Study Studio",
   "short_name": "GoodDate",
   "start_url": "./",
-  "scope": "./",
+  "scope": "./"
   "display": "standalone",
   "background_color": "#f6f4fa",
   "theme_color": "#18181b",
