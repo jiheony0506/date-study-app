@@ -1,3 +1,6 @@
+window.addEventListener('error', e => { document.body.insertAdjacentHTML('beforeend', `<pre style="color:red;background:#fff;padding:12px;">ERR: ${e.message}</pre>`); });
+window.addEventListener('unhandledrejection', e => { document.body.insertAdjacentHTML('beforeend', `<pre style="color:red;background:#fff;padding:12px;">REJ: ${e.reason?.message || e.reason}</pre>`); });
+
 <!doctype html>
 <html lang="ko">
 <head>
