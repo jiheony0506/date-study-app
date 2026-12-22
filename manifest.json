@@ -1,6 +1,6 @@
 {
   "name": "Date & Study Studio",
-  "short_name": "DateStudy",
+  "short_name": "GoodDate",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
